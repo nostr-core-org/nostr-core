@@ -226,6 +226,7 @@ export default defineConfig({
               { text: 'NIP-44', link: '/api/nip44' },
               { text: 'NIP-46', link: '/api/nip46' },
               { text: 'NIP-48', link: '/api/nip48' },
+              { text: 'NIP-49', link: '/api/nip49' },
               { text: 'NIP-50', link: '/api/nip50' },
               { text: 'NIP-51', link: '/api/nip51' },
               { text: 'NIP-52', link: '/api/nip52' },

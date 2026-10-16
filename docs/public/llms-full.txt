@@ -3121,6 +3121,48 @@ Decrypts and verifies. Throws on invalid base64, unsupported version, MAC failur
 
 ---
 
+# API Reference: NIP-49
+
+Private key encryption with a password (`ncryptsec1...`): scrypt over the NFKC-normalized password and a random salt, XChaCha20-Poly1305 over the 32-byte key, a key security byte as associated data.
+
+## Import
+
+```ts
+import { nip49 } from 'nostr-core'
+```
+
+## nip49.encrypt
+
+```ts
+function encrypt(secretKey: Uint8Array, password: string, logN = 16, keySecurityByte: 0x00 | 0x01 | 0x02 = 0x02): string
+```
+
+Returns a bech32 `ncryptsec` string. Each log_n step doubles memory and time (16: 64 MiB and about 100 ms; 20: 1 GiB, the maximum). Random salt and nonce. Key security byte: `0x00` the key is known to have been handled insecurely, `0x01` it is not known to have been, `0x02` not tracked.
+
+## nip49.decrypt
+
+```ts
+function decrypt(ncryptsec: string, password: string): Uint8Array
+```
+
+Returns the 32-byte secret key. Throws `Nip49Error` with code `NIP49_WRONG_PASSWORD` (wrong password or damaged data), `NIP49_MALFORMED` (not an ncryptsec), `NIP49_UNSUPPORTED` (unknown version, log_n above 20, unknown key security byte).
+
+## nip49.encryptAsync / nip49.decryptAsync
+
+Same results through scrypt's asynchronous variant: it yields to the event loop, but a browser page still cannot paint until it is done; use a Web Worker for a responsive UI.
+
+## nip49.inspect
+
+```ts
+function inspect(ncryptsec: string): { logN: number; keySecurityByte: 0 | 1 | 2 }
+```
+
+Reads the parameters without the password, e.g. to warn before a slow decryption.
+
+Test vector from the NIP: `ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p` with password `nostr` decrypts to `3501454135014541350145413501453fefb02227e449e57cf4d3a3ce05378683`. Do not publish ncryptsec strings to relays.
+
+---
+
 # API Reference: NIP-19
 
 Bech32 encoding and decoding for Nostr identifiers.

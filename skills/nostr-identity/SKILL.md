@@ -50,6 +50,34 @@ const account2 = nip06.mnemonicToKey(mnemonic, 2)
 const isValid = nip06.validateMnemonic('word1 word2 ...')
 ```
 
+## Encrypt a Secret Key with a Password (NIP-49)
+
+For storing or exporting a key as an `ncryptsec1...` string:
+
+```ts
+import { nip49, Nip49Error } from 'nostr-core'
+
+// scrypt log_n 16 (64 MiB, about 100 ms) and key security byte 0x02 by default
+const ncryptsec = nip49.encrypt(secretKey, password)
+
+// Back to the 32-byte key
+try {
+  const secretKey = nip49.decrypt(ncryptsec, password)
+} catch (err) {
+  if (err instanceof Nip49Error && err.code === 'NIP49_WRONG_PASSWORD') {
+    // ask for the password again
+  }
+}
+
+// The parameters without the password, e.g. to warn before a slow decryption
+const { logN, keySecurityByte } = nip49.inspect(ncryptsec)
+
+// Asynchronous variants (still CPU-bound: use a Web Worker in browsers)
+const encrypted = await nip49.encryptAsync(secretKey, password)
+```
+
+Never publish ncryptsec strings to relays.
+
 ## Verify a NIP-05 Address
 
 NIP-05 maps `user@domain` to a public key via DNS:

@@ -118,6 +118,7 @@ export * as nip42 from './nip42.js'
 export * as nip44 from './nip44.js'
 export * as nip46 from './nip46.js'
 export * as nip48 from './nip48.js'
+export * as nip49 from './nip49.js'
 export * as nip50 from './nip50.js'
 export * as nip51 from './nip51.js'
 export * as nip56 from './nip56.js'
@@ -165,6 +166,10 @@ export type { Nip05Result } from './nip05.js'
 // NIP-06
 export { generateMnemonic, validateMnemonic, mnemonicToKey, deriveKey, getDerivationPath } from './nip06.js'
 export type { DerivedKey } from './nip06.js'
+
+// NIP-49
+export { Nip49Error, DEFAULT_LOG_N as NIP49_DEFAULT_LOG_N, MAX_LOG_N as NIP49_MAX_LOG_N } from './nip49.js'
+export type { KeySecurityByte, NcryptsecInfo } from './nip49.js'
 
 // NIP-09
 export { createDeletionEventTemplate, createDeletionEvent, parseDeletion, isDeletionOf } from './nip09.js'

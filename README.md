@@ -191,8 +191,8 @@ nostr-core also exports the building blocks used internally:
 
 ```ts
 import {
-  // Key management
-  generateSecretKey, getPublicKey,
+  // Key management (nip49: password-encrypted keys)
+  generateSecretKey, getPublicKey, nip49,
 
   // Signer abstraction
   createSecretKeySigner, Nip07Signer, NostrConnect,

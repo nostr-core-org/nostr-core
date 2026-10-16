@@ -180,6 +180,7 @@ nostr-core implements all of the above. When you need to use a feature, consult 
 | Relay auth | `nip42` | NIP-42 |
 | Remote signer | `nip46` | NIP-46 |
 | Proxy tags | `nip48` | NIP-48 |
+| Password-encrypted keys | `nip49` | NIP-49 |
 | Search | `nip50` | NIP-50 |
 | Lists | `nip51` | NIP-51 |
 | Calendar | `nip52` | NIP-52 |

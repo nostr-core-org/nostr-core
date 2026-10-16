@@ -56,6 +56,7 @@ nostr-core lets agents and applications pay invoices, check balances, create inv
 - [NIP-44](api/nip44.md): ChaCha20 authenticated encryption (recommended)
 - [NIP-46](api/nip46.md): Remote signing via Nostr Connect (NostrConnect class) - bunker:// URIs, multi-relay fallback, NIP-44 transport with NIP-04 fallback for legacy bunkers, app metadata
 - [NIP-48](api/nip48.md): Proxy tags for bridged events (addProxyTag, getProxyTags, isProxied)
+- [NIP-49](api/nip49.md): Private key encryption with a password - ncryptsec strings, scrypt + XChaCha20-Poly1305 (encrypt, decrypt, encryptAsync, decryptAsync, inspect)
 - [NIP-50](api/nip50.md): Search (buildSearchFilter, parseSearchQuery, buildSearchQuery)
 - [NIP-51](api/nip51.md): Lists with encrypted private items (createListEvent, parseList)
 - [NIP-56](api/nip56.md): Reporting (createReportEvent, parseReport) - nudity, spam, impersonation, etc.
