@@ -3362,6 +3362,65 @@ signer.timeout = 30000 // RPC timeout in ms (default: 60000)
 
 ---
 
+# API Reference: NIP-55
+
+Android signer application: ask a signer app on the same device (Amber and others) through a `nostrsigner:` link to reveal the public key, sign an event, or encrypt and decrypt. The library builds the link and reads the result; the app opens the link and receives the callback. For web pages the result comes back as a navigation to the callback URL (a new page load), so a request cannot be awaited like a `Signer` call: store the request before opening the link, then read `location.href` on return. Web apps that need many signatures should consider NIP-46.
+
+## Import
+
+```ts
+import { nip55 } from 'nostr-core'
+// or
+import { buildSignerUrl, parseSignerCallback, decodeSignerResult, parsePublicKeyResult, parseSignEventResult, Nip55Error } from 'nostr-core'
+```
+
+## nip55.buildSignerUrl
+
+```ts
+function buildSignerUrl(
+  request: Nip55Request,
+  options?: { callbackUrl?: string; returnType?: 'signature' | 'event'; compressionType?: 'none' | 'gzip' },
+): string
+```
+
+Requests: `{ type: 'get_public_key', permissions? }`, `{ type: 'sign_event', event, currentUser? }`, `{ type: 'nip04_encrypt' | 'nip44_encrypt', plaintext, pubkey, currentUser? }`, `{ type: 'nip04_decrypt' | 'nip44_decrypt', ciphertext, pubkey, currentUser? }`, `{ type: 'decrypt_zap_event', event, currentUser? }`. `pubkey` is the other party, `currentUser` the user, both hex. The payload (event JSON, plaintext, ciphertext) becomes the link's path and the parameters its query, all percent-encoded. Without `callbackUrl` the signer copies the result to the clipboard. `returnType` and `compressionType` apply to `sign_event`; `gzip` returns `"Signer1" + base64(gzip(json))`. Amber 6.6.9 and its 7.0 pre-releases cut the payload at its first `?` (so a payload containing `?` does not reach them whole), ignore `permissions` and `current_user` in a link, and do not answer `decrypt_zap_event` from one.
+
+The signer appends the result to the callback URL as is (percent-encoded), so end it with e.g. `https://app.example/#nip55=`. Use a fragment (results stay out of server logs) and no `?` or `&` (Amber 6.6.9 cuts the callback URL there); per-request data goes into the fragment path, e.g. `#nip55-<id>=`.
+
+```ts
+const callbackUrl = 'https://app.example/#nip55='
+anchor.href = nip55.buildSignerUrl({ type: 'get_public_key', permissions: [{ type: 'sign_event', kind: 1 }] }, { callbackUrl })
+anchor.href = nip55.buildSignerUrl({ type: 'sign_event', event: { ...template, pubkey } }, { callbackUrl, returnType: 'event' })
+anchor.href = nip55.buildSignerUrl({ type: 'nip44_encrypt', plaintext, pubkey: theirPubkey, currentUser: pubkey }, { callbackUrl })
+```
+
+## nip55.parseSignerCallback
+
+```ts
+function parseSignerCallback(url: string, callbackUrl: string): string | null
+```
+
+The result appended to `callbackUrl`, percent-decoded; `null` when `url` (`location.href`) is not that callback; `''` when nothing was appended.
+
+## nip55.decodeSignerResult
+
+```ts
+function decodeSignerResult(result: string): Promise<string>
+```
+
+Undoes `compressionType: 'gzip'` (a `Signer1...` result); other results pass through unchanged.
+
+## nip55.parsePublicKeyResult / nip55.parseSignEventResult
+
+```ts
+function parsePublicKeyResult(result: string): string // hex, from hex or npub
+function parseSignEventResult(result: string, event: UnsignedEvent): VerifiedEvent // from the bare signature or the signed event JSON, checked against `event` and verified
+```
+
+Encrypt, decrypt and `decrypt_zap_event` results are the plain strings. Errors: `Nip55Error` with code `NIP55_INVALID_REQUEST`, `NIP55_INVALID_RESULT`, `NIP55_REJECTED` (empty result) or `NIP55_MISMATCH` (the signer signed a different event, or the signature does not verify).
+
+---
+
 # API Reference: NIP-59
 
 Gift Wrap - wraps any Nostr event in multiple encryption layers to hide sender identity and metadata. Used by NIP-17 for private direct messages.

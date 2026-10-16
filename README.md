@@ -209,8 +209,8 @@ import {
   // Bech32 encoding
   nip19,
 
-  // NIP-07 & NIP-46
-  nip07, nip46,
+  // NIP-07, NIP-46 & NIP-55 signers
+  nip07, nip46, nip55,
 
   // Filters
   matchFilter, matchFilters,

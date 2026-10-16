@@ -134,6 +134,30 @@ const relays = await signer.getRelays()
 const signed = await signer.signEvent(eventTemplate)
 ```
 
+### Android Signer App (NIP-55)
+
+For web pages on Android where a signer app (Amber and others) holds the key. Not a `Signer`: the result arrives as a navigation to the callback URL, so store the request before opening the link and read the result on the next page load:
+
+```ts
+import { nip55 } from 'nostr-core'
+
+const callbackUrl = 'https://app.example/#nip55='
+
+// A link the user taps (browsers block scripted navigation to app schemes)
+anchor.href = nip55.buildSignerUrl({ type: 'get_public_key' }, { callbackUrl })
+anchor.href = nip55.buildSignerUrl({ type: 'sign_event', event: { ...template, pubkey } }, { callbackUrl })
+
+// On return
+const result = nip55.parseSignerCallback(location.href, callbackUrl)
+if (result !== null) {
+  const pubkey = nip55.parsePublicKeyResult(result)
+  // or, for sign_event:
+  const signed = nip55.parseSignEventResult(await nip55.decodeSignerResult(result), { ...template, pubkey })
+}
+```
+
+End the callback URL with a fragment and keep `?` and `&` out of it (Amber 6.6.9 cuts it there). Amber also cuts the payload at its first `?`, so an event or text that contains one does not reach it whole. Web apps that need many signatures are better off with NIP-46.
+
 ## Publish a Profile (Kind 0)
 
 ```ts

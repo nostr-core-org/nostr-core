@@ -120,6 +120,7 @@ export * as nip46 from './nip46.js'
 export * as nip48 from './nip48.js'
 export * as nip50 from './nip50.js'
 export * as nip51 from './nip51.js'
+export * as nip55 from './nip55.js'
 export * as nip56 from './nip56.js'
 export * as nip57 from './nip57.js'
 export * as nip52 from './nip52.js'
@@ -149,6 +150,10 @@ export type {
   Nip46ConnectionOptions, Nip46Method, Nip46AppMetadata,
   Nip46Encryption, Nip46EncryptionMode,
 } from './nip46.js'
+
+// NIP-55
+export { buildSignerUrl, parseSignerCallback, decodeSignerResult, parsePublicKeyResult, parseSignEventResult, Nip55Error } from './nip55.js'
+export type { Nip55Method, Nip55Request, Nip55Permission, Nip55UrlOptions, Nip55ReturnType, Nip55CompressionType } from './nip55.js'
 
 // NIP-59
 export { createRumor, createSeal, createWrap, unwrap } from './nip59.js'

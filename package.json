@@ -37,6 +37,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.ts",
     "clean": "rm -rf dist",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
@@ -89,6 +90,7 @@
     "nip-47",
     "nip-51",
     "nip-52",
+    "nip-55",
     "nip-57",
     "nip-58",
     "nip-59",

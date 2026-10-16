@@ -61,6 +61,7 @@ nostr-core lets agents and applications pay invoices, check balances, create inv
 - [NIP-56](api/nip56.md): Reporting (createReportEvent, parseReport) - nudity, spam, impersonation, etc.
 - [NIP-57](api/nip57.md): Lightning zaps (createZapRequestEvent, parseZapReceipt, validateZapReceipt, fetchZapInvoice)
 - [NIP-52](api/nip52.md): Calendar Events (createDateBasedCalendarEvent, createTimeBasedCalendarEvent, createCalendarEvent, createCalendarEventRSVP, parseCalendar)
+- [NIP-55](api/nip55.md): Android signer application - nostrsigner: links for get_public_key, sign_event, NIP-04/NIP-44 encrypt and decrypt, with callback result parsing (buildSignerUrl, parseSignerCallback, decodeSignerResult, parsePublicKeyResult, parseSignEventResult)
 - [NIP-58](api/nip58.md): Badges (createBadgeDefinitionEvent, createBadgeAwardEvent, parseBadgeDefinition, createBadgeRequestEvent, createBadgeDenialEvent, resolveBadgeRequestState)
 - [NIP-59](api/nip59.md): Gift Wrap - multi-layer event encryption for metadata protection, optional extra seal/wrap tags for expiration (createRumor, createSeal, createWrap, unwrap)
 - [NIP-60](api/nip60.md): Cashu Wallets - eCash wallet storage on Nostr with NIP-44 encrypted tokens (createWalletEvent, createTokenEvent, parseTokenEvent, getProofsBalance)

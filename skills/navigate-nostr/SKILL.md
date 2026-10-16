@@ -183,6 +183,7 @@ nostr-core implements all of the above. When you need to use a feature, consult 
 | Search | `nip50` | NIP-50 |
 | Lists | `nip51` | NIP-51 |
 | Calendar | `nip52` | NIP-52 |
+| Android signer | `nip55` | NIP-55 |
 | Reporting | `nip56` | NIP-56 |
 | Zaps | `nip57` | NIP-57 |
 | Badges | `nip58` | NIP-58 |
