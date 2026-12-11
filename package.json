@@ -1,6 +1,6 @@
 {
   "name": "nostr-core",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Comprehensive Nostr protocol toolkit and NWC (Nostr Wallet Connect) client",
   "type": "module",
   "main": "./dist/index.js",
@@ -49,7 +49,7 @@
     "@scure/base": "^1.2.0",
     "@scure/bip32": "^2.0.1",
     "@scure/bip39": "^2.0.1",
-    "fast-xml-parser": "^5.11.2",
+    "fast-xml-parser": "^5.12.1",
     "turndown": "^7.2.0"
   },
   "devDependencies": {
@@ -107,5 +107,8 @@
     "bolt-11",
     "blossom",
     "nip-b7"
-  ]
+  ],
+  "overrides": {
+    "vite": "^6.4.6"
+  }
 }
