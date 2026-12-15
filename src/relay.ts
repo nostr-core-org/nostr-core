@@ -106,6 +106,24 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
+/** A relay's NIP-45 answer to a {@link Relay.count} query. */
+export type CountResult = {
+  count: number
+  /** Present and `true` when the relay counted probabilistically. */
+  approximate?: boolean
+  /** Hex-encoded HyperLogLog registers, when the relay sends them (NIP-45). */
+  hll?: string
+}
+
+type OpenCount = {
+  resolve: (result: CountResult) => void
+  reject: (err: Error) => void
+  /** The COUNT frame, kept so an `auth-required` refusal can re-send it once. */
+  frame: string
+  authRetried?: boolean
+  cleanup?: () => void
+}
+
 type OpenPublish = {
   resolve: (reason: string) => void
   reject: (err: Error) => void
@@ -207,6 +225,7 @@ export class Relay {
 
   private connectionPromise: Promise<void> | undefined
   private openEventPublishes = new Map<string, OpenPublish>()
+  private openCounts = new Map<string, OpenCount>()
   private ws: WebSocket | undefined
   private serial = 0
   private _WebSocket: typeof WebSocket
@@ -331,6 +350,55 @@ export class Relay {
     return sub
   }
 
+  /**
+   * Ask the relay how many events match `filters` (NIP-45 `COUNT`).
+   *
+   * Resolves with the relay's `COUNT` reply. Rejects with the relay's reason
+   * when it answers `CLOSED` for this id, and when the connection drops or is
+   * closed first, so a refusal is never read as "the relay holds nothing".
+   * There is no built-in timeout: race your own deadline, or pass an
+   * `AbortSignal` (e.g. `AbortSignal.timeout(5000)`) to stop waiting and
+   * forget the query.
+   *
+   * With an `authSigner`, a `CLOSED "auth-required: ..."` authenticates and
+   * re-sends the COUNT once, as for subscriptions.
+   */
+  async count(filters: Filter[], opts?: { id?: string; signal?: AbortSignal }): Promise<CountResult> {
+    const signal = opts?.signal
+    signal?.throwIfAborted()
+    if (filters.length === 0) throw new Error('count needs at least one filter')
+    let id = opts?.id
+    if (id === undefined) {
+      this.serial++
+      id = 'count:' + this.serial
+    } else if (this.openCounts.has(id) || this.openSubs.has(id)) {
+      throw new Error(`id ${JSON.stringify(id)} is already in use on ${this.url}`)
+    }
+    const queryId = id
+    const frame = '["COUNT",' + JSON.stringify(queryId) + ',' + JSON.stringify(filters).substring(1)
+
+    const ret = new Promise<CountResult>((resolve, reject) => {
+      const oc: OpenCount = { resolve, reject, frame }
+      if (signal) {
+        const onabort = () => {
+          if (this.openCounts.get(queryId) !== oc) return
+          this.openCounts.delete(queryId)
+          reject(signal.reason instanceof Error ? signal.reason : new Error('count aborted'))
+        }
+        signal.addEventListener('abort', onabort, { once: true })
+        oc.cleanup = () => signal.removeEventListener('abort', onabort)
+      }
+      this.openCounts.set(queryId, oc)
+    })
+
+    try {
+      this.send(frame)
+    } catch (err) {
+      this._settleCount(queryId, oc => oc.reject(err as Error))
+    }
+    return ret
+  }
+
   async auth(event: NostrEvent): Promise<string> {
     const ret = new Promise<string>((resolve, reject) => {
       const timeout = this._publishTimer(event.id, 'auth timed out')
@@ -357,8 +425,9 @@ export class Relay {
 
   private _handleDisconnect(reason: string) {
     this._resetAuth(reason)
-    // In-flight publishes can never be answered on a dead socket.
+    // In-flight publishes and counts can never be answered on a dead socket.
     this._failOpenEventPublishes(reason)
+    this._failOpenCounts(reason)
 
     const shouldRetry =
       !this.closedByUser && this.reconnectOptions.enabled && this.hasEverConnected
@@ -434,6 +503,21 @@ export class Relay {
       ep.reject(new Error(reason))
     }
     this.openEventPublishes.clear()
+  }
+
+  /** Remove an open count and settle it, if it is still open. */
+  private _settleCount(id: string, settle: (oc: OpenCount) => void): void {
+    const oc = this.openCounts.get(id)
+    if (!oc) return
+    this.openCounts.delete(id)
+    oc.cleanup?.()
+    settle(oc)
+  }
+
+  private _failOpenCounts(reason: string) {
+    for (const id of [...this.openCounts.keys()]) {
+      this._settleCount(id, oc => oc.reject(new Error(reason)))
+    }
   }
 
   private _publishTimer(id: string, message: string): ReturnType<typeof setTimeout> {
@@ -524,6 +608,7 @@ export class Relay {
     }
     this.openSubs.clear()
     this._failOpenEventPublishes(reason)
+    this._failOpenCounts(reason)
   }
 
   _onmessage(ev: MessageEvent): void {
@@ -580,10 +665,45 @@ export class Relay {
         this.openEventPublishes.delete(id)
         return
       }
+      case 'COUNT': {
+        const id = data[1] as string
+        const payload = data[2] as { count?: unknown; approximate?: unknown; hll?: unknown } | null
+        this._settleCount(id, oc => {
+          const count = payload?.count
+          if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
+            oc.reject(new Error('invalid COUNT reply'))
+            return
+          }
+          const result: CountResult = { count }
+          if (payload!.approximate === true) result.approximate = true
+          if (typeof payload!.hll === 'string') result.hll = payload!.hll
+          oc.resolve(result)
+        })
+        return
+      }
       case 'CLOSED': {
-        const so = this.openSubs.get(data[1] as string)
-        if (!so) return
+        const id = data[1] as string
         const reason = data[2] as string
+        const oc = this.openCounts.get(id)
+        if (oc) {
+          if (!oc.authRetried && this._isAuthRequired(reason)) {
+            oc.authRetried = true
+            const current = () => this.openCounts.get(id) === oc
+            this._retryAfterAuth(
+              () => {
+                if (current()) this.send(oc.frame)
+              },
+              failReason => {
+                if (current()) this._settleCount(id, c => c.reject(new Error(failReason)))
+              },
+            )
+            return
+          }
+          this._settleCount(id, c => c.reject(new Error(typeof reason === 'string' ? reason : 'closed by relay')))
+          return
+        }
+        const so = this.openSubs.get(id)
+        if (!so) return
         if (!so.authRetried && this._isAuthRequired(reason)) {
           so.authRetried = true
           so.pauseEoseTimeout()

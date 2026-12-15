@@ -241,6 +241,7 @@ export default defineConfig({
               { text: 'NIP-75', link: '/api/nip75' },
               { text: 'NIP-78', link: '/api/nip78' },
               { text: 'NIP-87', link: '/api/nip87' },
+              { text: 'NIP-94', link: '/api/nip94' },
               { text: 'NIP-98', link: '/api/nip98' },
             ],
           },
@@ -268,6 +269,7 @@ export default defineConfig({
             items: [
               { text: 'Mail over Nostr', link: '/api/mail' },
               { text: 'Appointment Scheduling', link: '/api/scheduling' },
+              { text: 'Workout Records', link: '/api/workout' },
             ],
           },
           {

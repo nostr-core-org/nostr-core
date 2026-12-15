@@ -1355,6 +1355,18 @@ const counts = nip87.tallyRecommendations(recommendationEvents)
 
 ---
 
+## File Metadata (NIP-94)
+
+```javascript
+import { nip94 } from 'nostr-core'
+
+nip94.createFileMetadataEvent({ url, mimeType: 'image/jpeg', hash, size, dim: '1920x1080' }, sk) // 1063
+nip94.createFileMetadataEvent({ identifier: 'report-q3', url, hash }, sk)                       // 31063, addressable (provisional)
+nip94.parseFileMetadata(event) // null unless url is https:/http:; bad size/dim/fallback dropped
+```
+
+---
+
 ## Runtime Validation (Schema)
 
 TypeScript types say nothing about what a relay actually sent you.
@@ -1431,6 +1443,31 @@ scheduling.isSlotAvailable(availability, { start, end }, { busy })
 
 ---
 
+## Workout Records (experimental)
+
+```javascript
+import { workout } from 'nostr-core'   // or 'nostr-core/workout'
+
+// Writes the NIP-101e core and, with a distance, the cardio tags clients render today
+workout.createWorkoutRecord({ title: 'Run', activity: 'running', start, end, distanceMeters: 5000 }, sk) // kind 1301
+
+// Reads NIP-101e and RUNSTR-style records into one metric result; null for nmail's 1301 rumors
+workout.parseWorkoutRecord(event)
+```
+
+NIP-101e is an open PR; this module follows it as it changes.
+
+---
+
+## Count Events (NIP-45)
+
+```javascript
+const { count, approximate } = await relay.count([filter], { signal: AbortSignal.timeout(5000) })
+// Rejects on CLOSED (relay refused) or a dropped connection - never resolves 0 for a refusal
+```
+
+---
+
 ## Links
 
 - **npm:** https://www.npmjs.com/package/nostr-core
@@ -1449,4 +1486,7 @@ scheduling.isSlotAvailable(availability, { start, end }, { busy })
 - **NIP-61 Spec:** https://github.com/nostr-protocol/nips/blob/master/61.md
 - **NIP-78 Spec:** https://github.com/nostr-protocol/nips/blob/master/78.md
 - **NIP-87 Spec:** https://github.com/nostr-protocol/nips/blob/master/87.md
+- **NIP-45 Spec:** https://github.com/nostr-protocol/nips/blob/master/45.md
+- **NIP-94 Spec:** https://github.com/nostr-protocol/nips/blob/master/94.md
+- **NIP-101e (draft):** https://github.com/nostr-protocol/nips/pull/1816
 - **License:** MIT
