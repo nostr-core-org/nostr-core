@@ -369,12 +369,35 @@ export type {
   GenerateSlotsOptions,
 } from './scheduling.js'
 
+// Workout records (experimental, NIP-101e kind 1301 and the cardio shape in use)
+export * as workout from './workout.js'
+export {
+  createWorkoutRecordTemplate, createWorkoutRecord, parseWorkoutRecord, isWorkoutRecord,
+  createExerciseTemplateEventTemplate, createExerciseTemplateEvent, parseExerciseTemplate,
+  createWorkoutTemplateEventTemplate, createWorkoutTemplateEvent, parseWorkoutTemplate,
+  readExerciseParams,
+  WORKOUT_RECORD_KIND, EXERCISE_TEMPLATE_KIND, WORKOUT_TEMPLATE_KIND,
+} from './workout.js'
+export type {
+  WorkoutRecordInput, ParsedWorkoutRecord, WorkoutType, WorkoutAddressRef,
+  WorkoutExercise, WorkoutSplit, WorkoutPersonalRecord, ExerciseTemplate, WorkoutTemplate,
+} from './workout.js'
+
 // NIP-75
 export {
   createZapGoalTemplate, createZapGoalEvent, parseZapGoal,
   isZapGoalOpen, calculateZapGoalProgress, buildGoalTag,
 } from './nip75.js'
 export type { ZapGoal, ZapBeneficiary } from './nip75.js'
+
+// NIP-94 (File Metadata)
+export * as nip94 from './nip94.js'
+export {
+  buildFileMetadataTags, createFileMetadataEventTemplate, createFileMetadataEvent,
+  parseFileMetadata, buildFileMetadataAddress,
+  FILE_METADATA_KIND, ADDRESSABLE_FILE_METADATA_KIND,
+} from './nip94.js'
+export type { FileMetadata, ParsedFileMetadata, FileReference } from './nip94.js'
 
 // NIP-98
 export { createHttpAuthEventTemplate, createHttpAuthEvent, getAuthorizationHeader, verifyHttpAuthEvent } from './nip98.js'
@@ -426,7 +449,7 @@ export type { P2POrder, OrderType, OrderStatus } from './nip69.js'
 
 // Networking
 export { Relay, Subscription, parseRelayReason } from './relay.js'
-export type { SubscriptionParams, ReconnectOptions, RelayOptions, AuthSigner, RelayReasonPrefix } from './relay.js'
+export type { SubscriptionParams, ReconnectOptions, RelayOptions, AuthSigner, RelayReasonPrefix, CountResult } from './relay.js'
 export { RelayPool } from './pool.js'
 export type { SubCloser, PoolSubscribeParams, PublishResult } from './pool.js'
 

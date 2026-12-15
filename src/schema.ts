@@ -293,7 +293,7 @@ export type RelayMessage =
   | ['CLOSED', string, string]
   | ['NOTICE', string]
   | ['AUTH', string]
-  | ['COUNT', string, { count: number }]
+  | ['COUNT', string, { count: number; approximate?: boolean; hll?: string }]
 
 export type ClientMessage =
   | ['EVENT', NostrEvent]

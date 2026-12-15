@@ -24,7 +24,7 @@ nostr-core lets agents and applications pay invoices, check balances, create inv
 - [Errors](api/errors.md): Error class hierarchy with codes (8 classes including LightningAddressError, FiatConversionError)
 - [Crypto](api/crypto.md): Key generation (generateSecretKey, getPublicKey)
 - [Event](api/event.md): Nostr event signing, verification, hashing
-- [Relay](api/relay.md): Single relay WebSocket connection and subscriptions; parseRelayReason splits NIP-01 OK/CLOSED reasons into prefix + message
+- [Relay](api/relay.md): Single relay WebSocket connection and subscriptions; relay.count() for NIP-45 COUNT (rejects on CLOSED or a dropped connection); parseRelayReason splits NIP-01 OK/CLOSED reasons into prefix + message
 - [RelayPool](api/pool.md): Multi-relay connection management; publishDetailed returns per-relay publish outcomes (url, ok, reason, prefix, message)
 - [Filter](api/filter.md): Event filtering types and match functions
 - [Signer](api/signer.md): Unified Signer interface for secret keys, browser extensions (NIP-07), and remote signers (NIP-46) with NIP-04 and NIP-44 encryption
@@ -69,6 +69,7 @@ nostr-core lets agents and applications pay invoices, check balances, create inv
 - [NIP-75](api/nip75.md): Zap Goals (createZapGoalEvent, parseZapGoal, isZapGoalOpen, calculateZapGoalProgress)
 - [NIP-78](api/nip78.md): Arbitrary Custom App Data - relays as a personal database (createAppDataEvent, createEncryptedAppDataJsonEvent, parseEncryptedAppDataJson, getAppDataFilter)
 - [NIP-87](api/nip87.md): Cashu and Fedimint Discoverability (createCashuMintAnnouncement, createFedimintAnnouncement, createMintRecommendation, tallyRecommendations)
+- [NIP-94](api/nip94.md): File Metadata - kind 1063 and an addressable variant (31063, provisional) with checked URLs, sizes and dimensions (buildFileMetadataTags, createFileMetadataEvent, parseFileMetadata)
 - [NIP-98](api/nip98.md): HTTP Auth (createHttpAuthEvent, getAuthorizationHeader, verifyHttpAuthEvent)
 - [Navigate Nostr Skill](skills/navigate-nostr/SKILL.md): Agent skill for navigating the Nostr ecosystem - find the right NIPs, LNURL LUDs, Cashu NUTs, Blossom BUDs, and map each to its nostr-core module
 - [Nostr Identity Skill](skills/nostr-identity/SKILL.md): Generate and manage Nostr identities - keypairs, mnemonics (NIP-06), NIP-05 verification, signers (NIP-07, NIP-46), profiles
@@ -83,6 +84,7 @@ nostr-core lets agents and applications pay invoices, check balances, create inv
 - [Policy](api/policy.md): Composable event checks - pipe, noDuplicates, requirePow, blockKeywords, filterPolicy, rateLimit, sizeLimit, requireValidSignature, notExpired (also `nostr-core/policy`)
 - [Mail over Nostr](api/mail.md): EXPERIMENTAL - email-shaped gift-wrapped messaging with structured To/Cc/Bcc, threading and encrypted Blossom attachments (createMailMessage, parseMailMessage, createReply)
 - [Appointment Scheduling](api/scheduling.md): EXPERIMENTAL - availability pages, DST-correct slot generation and gift-wrapped bookings built on NIP-52 (createAvailabilityEvent, generateSlots, createBookingRequest)
+- [Workout Records](api/workout.md): EXPERIMENTAL - kind 1301 workout records in both shapes in use (NIP-101e and cardio/RUNSTR), plus exercise and workout templates (createWorkoutRecord, parseWorkoutRecord, isWorkoutRecord)
 - [Utils](api/utils.md): normalizeURL, bytesToHex, hexToBytes, randomBytes
 
 ## Agent Integration

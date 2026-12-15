@@ -151,6 +151,7 @@ nostr-core implements all of the above. When you need to use a feature, consult 
 | Event signing | `event` | NIP-01 |
 | Event filtering | `filter` | NIP-01 |
 | Relay connection | `relay`, `pool` | NIP-01 |
+| Event counts (`relay.count`) | `relay` | NIP-45 |
 | Signer interface | `signer` | -- |
 | AES encryption | `nip04` | NIP-04 |
 | ChaCha20 encryption | `nip44` | NIP-44 |
@@ -190,6 +191,8 @@ nostr-core implements all of the above. When you need to use a feature, consult 
 | eCash / Cashu | `nip60` | NIP-60 |
 | Relay list | `nip65` | NIP-65 |
 | Zap goals | `nip75` | NIP-75 |
+| File metadata | `nip94` | NIP-94 |
+| Workout records (experimental) | `workout` | NIP-101e (draft) |
 | HTTP auth | `nip98` | NIP-98 |
 | Blossom media | `blossom` | BUD-01/02/03/04 |
 | Utilities | `utils` | -- |

@@ -260,6 +260,51 @@ disconnected with no retry in flight, this throws.
 
 **Returns:** `Subscription`
 
+### count
+
+```ts
+await relay.count(filters: Filter[], opts?: { id?: string; signal?: AbortSignal }): Promise<CountResult>
+
+type CountResult = {
+  count: number
+  approximate?: boolean  // true when the relay counted probabilistically
+  hll?: string           // hex HyperLogLog registers, when the relay sends them
+}
+```
+
+Asks the relay how many events match `filters` ([NIP-45](https://github.com/nostr-protocol/nips/blob/master/45.md) `COUNT`).
+Several filters are OR'd into one count by the relay.
+
+- Resolves with the relay's `COUNT` reply.
+- Rejects with the relay's reason when it answers `CLOSED` for this id, and when
+  the connection drops or is closed first. A refusal can never be read as "the
+  relay holds nothing".
+- There is **no built-in timeout**. Race your own deadline, or pass a `signal`
+  (e.g. `AbortSignal.timeout(5000)`) to stop waiting and forget the query.
+- With an `authSigner`, a `CLOSED "auth-required: ..."` authenticates and
+  re-sends the COUNT once, as for subscriptions.
+- A count in flight is not replayed after a reconnect; it rejects and you ask again.
+
+```ts
+const filter = { kinds: [1059], '#p': [pk], since }
+const [{ count }, received] = await Promise.all([
+  relay.count([filter], { signal: AbortSignal.timeout(5000) }),
+  pool.querySync([relay.url], filter),
+])
+if (received.length < count) {
+  // The relay handed over fewer events than it says it holds: keep paging.
+}
+```
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `filters` | `Filter[]` | At least one filter |
+| `opts.id` | `string?` | Custom query id; must not be in use by an open count or subscription |
+| `opts.signal` | `AbortSignal?` | Stop waiting; the promise rejects with the signal's reason |
+
+**Throws:** `Error` when not connected, on `CLOSED`, a dropped connection, a
+malformed reply, an id already in use, or no filters.
+
 ### auth
 
 ```ts

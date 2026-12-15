@@ -1,6 +1,6 @@
 {
   "name": "nostr-core",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Comprehensive Nostr protocol toolkit and NWC (Nostr Wallet Connect) client",
   "type": "module",
   "main": "./dist/index.js",
@@ -25,6 +25,10 @@
     "./scheduling": {
       "import": "./dist/scheduling.js",
       "types": "./dist/scheduling.d.ts"
+    },
+    "./workout": {
+      "import": "./dist/workout.js",
+      "types": "./dist/workout.d.ts"
     }
   },
   "funding": {
@@ -84,6 +88,7 @@
     "nip-30",
     "nip-31",
     "nip-42",
+    "nip-45",
     "nip-44",
     "nip-46",
     "nip-47",
@@ -101,6 +106,8 @@
     "nip-61",
     "nip-78",
     "nip-87",
+    "nip-94",
+    "nip-101e",
     "nutzap",
     "cashu",
     "ecash",

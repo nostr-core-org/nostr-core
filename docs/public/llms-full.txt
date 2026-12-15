@@ -1760,6 +1760,15 @@ Resolves with the OK reason. Rejects on timeout or `OK false`; on `OK false` the
 relay.subscribe(filters: Filter[], params: SubscriptionParams): Subscription
 ```
 
+### count
+
+```ts
+await relay.count(filters: Filter[], opts?: { id?: string; signal?: AbortSignal }): Promise<CountResult>
+type CountResult = { count: number; approximate?: boolean; hll?: string }
+```
+
+NIP-45 `COUNT`. Resolves with the relay's COUNT reply. REJECTS with the relay's reason on `CLOSED` for that id, and when the connection drops or is closed first — a refusal is never read as "the relay holds nothing". NO built-in timeout: race your own deadline or pass `signal: AbortSignal.timeout(ms)`. With `authSigner`, `CLOSED "auth-required: ..."` authenticates and re-sends once. Not replayed after a reconnect. Needs at least one filter; a custom `id` must not be in use.
+
 ### auth
 
 ```ts
@@ -3991,6 +4000,48 @@ const ranked = [...nip87.tallyRecommendations(recs)].sort((a, b) => b[1] - a[1])
 
 ---
 
+# API Reference: NIP-94 (File Metadata)
+
+Kind 1063 describes one file: URL, MIME type, hash, previews. The same helpers handle an addressable variant (a `d` tag), so a file record can move to new content while `naddr` links keep working.
+
+## Import
+
+```ts
+import { nip94 } from 'nostr-core'
+```
+
+## Event Kinds
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `FILE_METADATA_KIND` | `1063` | NIP-94 file metadata |
+| `ADDRESSABLE_FILE_METADATA_KIND` | `31063` | Same tags plus `d` (PROVISIONAL: nips#1532 names no kind; 31063 is what Lotus uses) |
+
+## Functions
+
+- `buildFileMetadataTags(file)` — NIP-94 tags (leading `d` when `identifier` is set). Throws on a non-http(s) URL, bad `size`/`dim`, malformed hash
+- `createFileMetadataEvent(file, sk, { kind? })` / `createFileMetadataEventTemplate(file, { kind? })` — kind 1063, or 31063 when `identifier` is set; an addressable kind without `identifier` throws
+- `parseFileMetadata(event, { kinds? })` — `ParsedFileMetadata | null`; null unless kind is accepted (default 1063, 31063) and `url` is https:/http:
+- `buildFileMetadataAddress(pubkey, identifier, kind = 31063)`
+
+## FileMetadata
+
+`url` (url), `mimeType` (m), `hash` (x), `originalHash` (ox), `size` (bytes), `dim` ('WxH'), `magnet`, `infohash` (i), `blurhash`, `thumb` / `image` ({ url, hash? }), `summary`, `alt`, `fallback` (string[]), `service`, `description` (content), `identifier` (d), `extraTags`. Parsed adds `kind` and, for an addressable kind, `address`.
+
+## Rules
+
+- Parse drops what fails its check instead of trusting it: fallback/thumb/image URLs that are not https:/http:, `size` that is not a non-negative integer, `dim` not `WxH`, non-SHA-256 hashes. Hashes and MIME type come back lowercase. Unknown tags go to `extraTags`.
+
+## Example
+
+```ts
+const ev = nip94.createFileMetadataEvent({ url, mimeType: 'image/jpeg', hash, size: 284301, dim: '1920x1080', alt }, sk)
+const link = nip94.createFileMetadataEvent({ identifier: 'report-q3', url, mimeType: 'application/pdf', hash }, sk) // 31063
+const file = nip94.parseFileMetadata(ev)
+```
+
+---
+
 # API Reference: Schema (Runtime Validation)
 
 Runtime validation for untrusted Nostr data. TypeScript types say nothing about what a relay actually sent you.
@@ -4248,4 +4299,45 @@ const { wraps } = scheduling.createBookingRequest({
   end: slots[0].end,
   title: '30 min intro',
 }, bookerSk)
+```
+
+---
+
+# API Reference: Workout Records (EXPERIMENTAL)
+
+Kind 1301 workout records plus kind 33401 exercise / 33402 workout templates.
+
+**NIP-101e (nostr-protocol/nips#1816) is an open PR and the records in the wild come in TWO shapes**: NIP-101e (`exercise` = template reference with set values; `type`, `start`, `end`, `completed`) and cardio/RUNSTR (`exercise` = plain activity name; `distance`, `duration` HH:MM:SS, `elevation_gain`, `avg_pace`, `split`, `split_pace`, `workout_start_time`).
+
+## Import
+
+```ts
+import { workout } from 'nostr-core'
+// or the subpath
+import * as workout from 'nostr-core/workout'
+```
+
+## Functions
+
+- `parseWorkoutRecord(event)` — reads both shapes into one `ParsedWorkoutRecord | null`: `activity`, `exercises` ({ address, relay?, params }), `start`, `end`, `durationSeconds` (duration tag = moving time when present, else end - start), `distanceMeters`, `elevationGainMeters`, `elevationLossMeters`, `avgPaceSecondsPerKm`, `splits`, `title`, `notes`, `source`, `completed`, `template`, `personalRecords`, `hashtags`, `route` (`a` tag), `extraTags` (unknown tags untouched). Measures normalised to metric.
+- `isWorkoutRecord(event)` — kind 1301 + a workout tag + no `subject` tag. Kind 1301 is ALSO used by nmail for gift-wrapped mail rumors: check before parsing.
+- `createWorkoutRecord(input, sk)` / `createWorkoutRecordTemplate(input)` — always writes the NIP-101e core (`d` random UUID by default, `title`, `start`, `end`, `completed` default true, `type`); with `distanceMeters` also writes the cardio tags. `activity` is written as `["exercise", "<name>"]` (what renders today). `units: 'imperial'` writes mi / ft / min/mi. `route` writes an `a` tag to the addressable event carrying the track.
+- `readExerciseParams(params, format)` — name an exercise's set values after the template's `format` tag
+- `createExerciseTemplateEvent` / `...EventTemplate` / `parseExerciseTemplate` — kind 33401
+- `createWorkoutTemplateEvent` / `...EventTemplate` / `parseWorkoutTemplate` — kind 33402
+- Constants: `WORKOUT_RECORD_KIND` 1301, `EXERCISE_TEMPLATE_KIND` 33401, `WORKOUT_TEMPLATE_KIND` 33402
+
+## Example
+
+```ts
+const record = workout.createWorkoutRecord({
+  title: 'Sunday long run', activity: 'running',
+  start, end, distanceMeters: 15200, durationSeconds: 5220, elevationGainMeters: 180,
+  source: 'gps', route: { address: `30000:${pubkey}:track-1` },
+}, sk)
+
+for (const ev of events) {
+  const w = workout.parseWorkoutRecord(ev)   // null for mail rumors and other kinds
+  if (w?.distanceMeters) console.log(w.activity, w.distanceMeters, w.durationSeconds)
+}
 ```

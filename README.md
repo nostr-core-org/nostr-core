@@ -43,7 +43,7 @@ nwc.close()
 - **RSS → Nostr** - import any blog feed (RSS, Atom, JSON Feed) as signed NIP-23 drafts, with optional Blossom image rehosting
 - **Ecash ready** - NIP-60 wallets, NIP-61 nutzaps, and NIP-87 mint discovery through your social graph
 - **Validate at the edges** - `schema` shape validators and composable `policy` checks for untrusted events
-- **Experimental modules** - mail over gift wrap and appointment scheduling, clearly flagged as experimental
+- **Experimental modules** - mail over gift wrap, appointment scheduling and workout records, clearly flagged as experimental
 
 ## Install
 
@@ -216,7 +216,7 @@ import {
   matchFilter, matchFilters,
 
   // Feature namespaces
-  rss, schema, policy, nip60, nip61, nip78, nip87, mail, scheduling,
+  rss, schema, policy, nip60, nip61, nip78, nip87, nip94, mail, scheduling, workout,
 
   // Utilities
   normalizeURL, bytesToHex, hexToBytes, randomBytes,
